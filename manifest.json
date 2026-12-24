@@ -1,0 +1,22 @@
+{
+  "name": "Management SPIP",
+  "short_name": "SPIP",
+  "description": "Register unit SPIP dan commissioning tahunan",
+  "id": "./",
+  "start_url": "./#/dashboard",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#F3F4F7",
+  "theme_color": "#104C64",
+  "lang": "id",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Daftar Unit", "url": "./#/unit", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Catat Commissioning", "url": "./#/commissioning/baru", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
