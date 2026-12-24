@@ -2,7 +2,7 @@
    Pola gas-scale-turbo2: satu klik ≤ 1 perjalanan jaringan; kembali ke menu = 0 panggilan. */
 (function (w) {
   'use strict';
-  var CFG = w.APP_CONFIG || {}, APPV = '1.1.3'; w.VERSI = APPV;
+  var CFG = w.APP_CONFIG || {}, APPV = '1.2.0'; w.VERSI = APPV;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   w.$ = $; w.$$ = $$;

@@ -33,8 +33,8 @@
       var wr = p.kat === 'Breakdown' ? '#B6410F' : p.kat === 'Kedaluwarsa' ? '#C0754D' : '#D59D80';
       return '<a href="#/unit/' + encodeURIComponent(p.id) + '"><div class="row"><div><div class="pn">' + esc(p.nama) + '</div><div class="muted" style="font-size:12.5px">' + esc(p.id) + ' · ' + esc(p.site) + '</div></div>' + badge(p.kat) + '</div><div class="meta"><div class="bar"><i style="width:' + p.pct + '%;background:' + wr + '"></i></div><span class="nowrap">' + (p.jt ? esc(tgl(p.jt)) : 'Belum commissioning') + '</span></div></a>'; }).join('') + '</div>' + (d.prioritasTotal > 5 ? '<p class="muted" style="font-size:12.5px;margin-top:8px">+' + (d.prioritasTotal - 5) + ' unit prioritas lainnya</p>' : '') : '<div class="kosong">' + ik('shield-check') + '<b>Tidak ada unit prioritas</b>Semua unit dalam kondisi baik.</div>') + '</div>';
     var sitebar = function (arr) { var t = arr.reduce(function (a, b) { return a + b.n; }, 0); return UI.bars(arr.slice(0, 6).map(function (x) { return { nama: x.nama, n: x.n, warna: '#104C64' }; }), t); };
-    var st = HST('dash', { sb: 'site' });
-    h += '<div class="grid c4"><div class="card"><div class="card-h"><h2>Unit per ' + (st.sb === 'site' ? 'Site' : 'Type') + '</h2><div class="chips"><button class="chip ' + (st.sb === 'site' ? 'on' : '') + '" data-aksi="sb" data-v="site">Site</button><button class="chip ' + (st.sb === 'type' ? 'on' : '') + '" data-aksi="sb" data-v="type">Type</button></div></div>' + (d.perSite.length ? sitebar(st.sb === 'site' ? d.perSite : d.perType) : '<p class="muted">Belum ada unit.</p>') + '</div>' +
+    var pn = d.perNama || [], top = pn.slice(0, 6), lain = pn.slice(6).reduce(function (t, x) { return t + x.n; }, 0); if (lain) top.push({ nama: 'Lainnya', n: lain });
+    h += '<div class="grid c4"><div class="card"><div class="card-h"><h2>Unit per Nama Unit</h2></div>' + (top.length ? UI.bars(top.map(function (x) { return { nama: x.nama, n: x.n, warna: '#104C64' }; }), k.total) : '<p class="muted">Belum ada unit.</p>') + '</div>' +
       '<div class="card"><h2 style="margin-bottom:10px">Tren Commissioning per Bulan</h2>' + UI.dots(d.tren) + '<div class="sub" style="margin-top:6px">1 titik = 1 commissioning · 12 bulan terakhir</div></div></div>';
     h += '<div class="card c4"><div class="card-h"><h2>Aktivitas Terbaru</h2>' + (admin() ? '<a class="lnk" href="#/audit">Lihat Semua</a>' : '') + '</div>' + (d.aktivitas.length ? '<ul class="act">' + d.aktivitas.map(function (a) {
       var kerja = { Tambah: 'menambahkan', Ubah: 'mengubah', Nonaktif: 'menonaktifkan' }[a.aksi] || a.aksi.toLowerCase(), obj = { Unit: 'unit', Riwayat_Commissioning: 'commissioning', Berkas: 'berkas', Site: 'site', Type: 'type', Pengguna: 'pengguna' }[a.sheet] || a.sheet;
@@ -59,7 +59,7 @@
     var q = (f.q || '').toLowerCase().trim(); return units.filter(function (u) {
       if (f.site && u.site !== f.site) return false; if (f.type && u.type !== f.type) return false; if (f.op && u.op !== f.op) return false; if (f.sc && u.sc !== f.sc) return false;
       if (f.prioritas && !(u.op === 'Breakdown' || u.sc === 'Kedaluwarsa' || u.sc === 'Akan Jatuh Tempo')) return false;
-      return !q || (u.id + ' ' + u.nama + ' ' + u.seri + ' ' + u.site + ' ' + u.type).toLowerCase().indexOf(q) >= 0; });
+      return !q || (u.id + ' ' + u.nama + ' ' + (u.merk || '') + ' ' + u.seri + ' ' + u.site + ' ' + u.type).toLowerCase().indexOf(q) >= 0; });
   };
   function urut(arr, k, arah) {
     var rank = { 'Breakdown': 0, 'Kedaluwarsa': 0, 'Akan Jatuh Tempo': 1, 'Maintenance': 1, 'Berlaku': 2, 'Operasional': 2, 'Belum Commissioning': 3 };
@@ -68,7 +68,7 @@
       return (x < y ? -1 : x > y ? 1 : 0) * arah || String(a.id).localeCompare(b.id); });
   }
   function baris(u) {
-    return '<tr><td class="id" data-l="ID Unit"><a href="#/unit/' + encodeURIComponent(u.id) + '">' + esc(u.id) + '</a></td><td class="full" data-l="Nama">' + esc(u.nama) + '</td><td data-l="Site">' + esc(u.site) + '</td><td data-l="Type">' + esc(u.type) + '</td>' +
+    return '<tr><td class="id" data-l="ID Unit"><a href="#/unit/' + encodeURIComponent(u.id) + '">' + esc(u.id) + '</a></td><td class="full" data-l="Nama">' + esc(u.nama) + (u.merk ? '<div class="muted" style="font-size:12px">' + esc(u.merk) + '</div>' : '') + '</td><td data-l="Site">' + esc(u.site) + '</td><td data-l="Type">' + esc(u.type) + '</td>' +
       '<td data-l="Status Operasional">' + badge(u.op) + '</td><td data-l="Commissioning Terakhir">' + (u.tc ? esc(tgl(u.tc)) : '–') + '</td><td data-l="Jatuh Tempo">' + (u.jt ? esc(tgl(u.jt)) + '<div class="muted" style="font-size:11.5px">' + sisaTeks(u.sisa) + '</div>' : '–') + '</td><td data-l="Status Commissioning">' + badge(u.sc) + '</td>' +
       '<td class="act-c"><a class="btn btn-o btn-s btn-ic" href="#/unit/' + encodeURIComponent(u.id) + '" aria-label="Lihat ' + esc(u.id) + '">' + ik('eye', 16) + '</a>' + (admin() ? '<a class="btn btn-o btn-s btn-ic" href="#/unit/ubah/' + encodeURIComponent(u.id) + '" aria-label="Ubah ' + esc(u.id) + '">' + ik('pencil', 16) + '</a>' : '') + '</td></tr>';
   }
@@ -100,8 +100,8 @@
           var f = urut(saring(units, s), s.urut, s.arah); if (!f.length) return Toast.err('Tidak ada unit sesuai filter untuk dicetak.');
           var ket = [['Cari', s.q], ['Site', s.site], ['Type', s.type], ['Status Operasional', s.op], ['Status Commissioning', s.sc]].filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ': ' + x[1]; });
           if (s.prioritas) ket.push('Unit prioritas'); Toast.ok('Pilih “Simpan sebagai PDF” pada dialog cetak');
-          UI.cetak('<h1>Daftar Unit SPIP</h1><p>Dicetak ' + esc(tgl(hariIniLokal())) + ' oleh ' + esc(Sesi.me.nama) + ' · ' + esc(ket.join(' · ') || 'Semua unit') + ' · ' + f.length + ' unit</p><table><thead><tr>' + ['No', 'ID Unit', 'Nama', 'Site', 'Type', 'No. Seri', 'Status Operasional', 'Comm. Terakhir', 'Jatuh Tempo', 'Status Commissioning'].map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
-            f.map(function (u, i) { return '<tr>' + [i + 1, u.id, u.nama, u.site, u.type, u.seri || '–', u.op, tgl(u.tc), tgl(u.jt), u.sc].map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>');
+          UI.cetak('<h1>Daftar Unit SPIP</h1><p>Dicetak ' + esc(tgl(hariIniLokal())) + ' oleh ' + esc(Sesi.me.nama) + ' · ' + esc(ket.join(' · ') || 'Semua unit') + ' · ' + f.length + ' unit</p><table><thead><tr>' + ['No', 'ID Unit', 'Nama', 'Merk', 'Site', 'Type', 'No. Seri', 'Status Operasional', 'Comm. Terakhir', 'Jatuh Tempo', 'Status Commissioning'].map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+            f.map(function (u, i) { return '<tr>' + [i + 1, u.id, u.nama, u.merk || '–', u.site, u.type, u.seri || '–', u.op, tgl(u.tc), tgl(u.jt), u.sc].map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>');
         };
         ctx.aksi.hal = function (b) { s.hal = +b.getAttribute('data-h'); gambar(); $('#tbl', ctx.el).scrollIntoView({ block: 'nearest' }); };
         ctx.aksi.urut = function (b) { var k = b.getAttribute('data-k'); if (s.urut === k) s.arah *= -1; else { s.urut = k; s.arah = 1; } gambar(); };
@@ -115,7 +115,7 @@
   function kepalaDetail(u) {
     var h = '<div class="ph"><div><div class="crumb"><a href="#/unit">Unit</a>' + ik('chevron-right', 14) + '<span>Detail Unit</span></div><h1>' + esc(u.id) + ' — ' + esc(u.nama) + '</h1><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">' + badge(u.op) + badge(u.sc) + '</div></div>' +
           (admin() ? '<div style="display:flex;gap:8px;flex-wrap:wrap"><a class="btn btn-o" href="#/unit/ubah/' + encodeURIComponent(u.id) + '">' + ik('pencil', 16) + 'Ubah Unit</a><a class="btn btn-p" href="#/commissioning/baru?unit=' + encodeURIComponent(u.id) + '">' + ik('calendar-check', 16) + 'Catat Commissioning</a></div>' : '') + '</div>';
-    h += '<div class="card"><dl class="info"><div><dt>No. Seri</dt><dd>' + (esc(u.seri) || '<span class="muted">–</span>') + '</dd></div><div><dt>Site</dt><dd>' + esc(u.site) + '</dd></div><div><dt>Type</dt><dd>' + esc(u.type) + '</dd></div><div><dt>Tanggal Pasang</dt><dd>' + esc(tgl(u.pasang)) + '</dd></div><div><dt>Commissioning Terakhir</dt><dd>' + (u.tc ? esc(tgl(u.tc)) : '–') + '</dd></div><div><dt>Jatuh Tempo</dt><dd>' + (u.jt ? esc(tgl(u.jt)) + ' <span class="badge ' + (u.sisa < 0 ? 'b-exp' : u.sisa <= 30 ? 'b-warn' : 'b-ok') + '">' + ik('clock', 13) + sisaTeks(u.sisa) + '</span>' : '–') + '</dd></div></dl>' +
+    h += '<div class="card"><dl class="info"><div><dt>No. Seri</dt><dd>' + (esc(u.seri) || '<span class="muted">–</span>') + '</dd></div><div><dt>Merk</dt><dd>' + (esc(u.merk) || '<span class="muted">–</span>') + '</dd></div><div><dt>Site</dt><dd>' + esc(u.site) + '</dd></div><div><dt>Type</dt><dd>' + esc(u.type) + '</dd></div><div><dt>Tanggal Pasang</dt><dd>' + esc(tgl(u.pasang)) + '</dd></div><div><dt>Commissioning Terakhir</dt><dd>' + (u.tc ? esc(tgl(u.tc)) : '–') + '</dd></div><div><dt>Jatuh Tempo</dt><dd>' + (u.jt ? esc(tgl(u.jt)) + ' <span class="badge ' + (u.sisa < 0 ? 'b-exp' : u.sisa <= 30 ? 'b-warn' : 'b-ok') + '">' + ik('clock', 13) + sisaTeks(u.sisa) + '</span>' : '–') + '</dd></div></dl>' +
           (u.dibuat !== undefined ? '<p class="muted" style="margin-top:14px;font-size:12.5px">Dibuat oleh ' + esc(u.dibuat) + ' · Terakhir diubah oleh ' + esc(u.diubah) + ' (' + esc(String(u.diubahPada).slice(0, 16)) + ')</p>' : '') + '</div>';
     return h;
   }
