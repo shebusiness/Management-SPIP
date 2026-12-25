@@ -100,8 +100,7 @@
           var f = urut(saring(units, s), s.urut, s.arah); if (!f.length) return Toast.err('Tidak ada unit sesuai filter untuk dicetak.');
           var ket = [['Cari', s.q], ['Site', s.site], ['Type', s.type], ['Status Operasional', s.op], ['Status Commissioning', s.sc]].filter(function (x) { return x[1]; }).map(function (x) { return x[0] + ': ' + x[1]; });
           if (s.prioritas) ket.push('Unit prioritas'); Toast.ok('Pilih “Simpan sebagai PDF” pada dialog cetak');
-          UI.cetak('<h1>Daftar Unit SPIP</h1><p>Dicetak ' + esc(tgl(hariIniLokal())) + ' oleh ' + esc(Sesi.me.nama) + ' · ' + esc(ket.join(' · ') || 'Semua unit') + ' · ' + f.length + ' unit</p><table><thead><tr>' + ['No', 'ID Unit', 'Nama', 'Merk', 'Site', 'Type', 'No. Seri', 'Status Operasional', 'Comm. Terakhir', 'Jatuh Tempo', 'Status Commissioning'].map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
-            f.map(function (u, i) { return '<tr>' + [i + 1, u.id, u.nama, u.merk || '–', u.site, u.type, u.seri || '–', u.op, tgl(u.tc), tgl(u.jt), u.sc].map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '</tr>'; }).join('') + '</tbody></table>');
+          UI.cetak(UI.dokumen('Daftar Unit SPIP', ket.join(' · ') || 'Semua unit', f, Sesi.me.nama));
         };
         ctx.aksi.hal = function (b) { s.hal = +b.getAttribute('data-h'); gambar(); $('#tbl', ctx.el).scrollIntoView({ block: 'nearest' }); };
         ctx.aksi.urut = function (b) { var k = b.getAttribute('data-k'); if (s.urut === k) s.arah *= -1; else { s.urut = k; s.arah = 1; } gambar(); };

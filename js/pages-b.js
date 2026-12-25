@@ -149,7 +149,7 @@
         };
         ctx.aksi.pdf = function () {
           var f = laporanSaring(units, s); if (!f.length) return Toast.err('Tidak ada data untuk dicetak.'); Toast.ok('Pilih “Simpan sebagai PDF” pada dialog cetak');
-          UI.cetak('<h1>Laporan Kepatuhan Commissioning SPIP</h1><p>Dicetak ' + esc(tgl(hariIniLokal())) + ' oleh ' + esc(Sesi.me.nama) + ' · ' + esc(ket()) + ' · ' + f.length + ' unit</p><table><thead><tr><th>ID Unit</th><th>Nama</th><th>Merk</th><th>Site</th><th>Type</th><th>Status Op.</th><th>Comm. Terakhir</th><th>Jatuh Tempo</th><th>Status Commissioning</th></tr></thead><tbody>' + f.map(function (u) { return '<tr><td>' + esc(u.id) + '</td><td>' + esc(u.nama) + '</td><td>' + esc(u.merk || '–') + '</td><td>' + esc(u.site) + '</td><td>' + esc(u.type) + '</td><td>' + esc(u.op) + '</td><td>' + esc(u.tc ? tgl(u.tc) : '–') + '</td><td>' + esc(u.jt ? tgl(u.jt) : '–') + '</td><td>' + esc(u.sc) + '</td></tr>'; }).join('') + '</tbody></table>');
+          UI.cetak(UI.dokumen('Laporan Kepatuhan Commissioning SPIP', ket(), f, Sesi.me.nama));
         };
       });
     }

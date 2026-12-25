@@ -2,7 +2,7 @@
    Pola gas-scale-turbo2: satu klik ≤ 1 perjalanan jaringan; kembali ke menu = 0 panggilan. */
 (function (w) {
   'use strict';
-  var CFG = w.APP_CONFIG || {}, APPV = '1.2.0'; w.VERSI = APPV;
+  var CFG = w.APP_CONFIG || {}, APPV = '1.2.1'; w.VERSI = APPV;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   w.$ = $; w.$$ = $$;
@@ -64,19 +64,7 @@
         return o.lengkap ? res : res.data;
       }, function (err) { if (!o.diam) Muat.selesai(); throw err instanceof ApiError ? err : new ApiError('JARINGAN', (err && err.message) || 'Koneksi gagal.'); });
     },
-    _xhr: function (req, o) {   // unggahan: XHR agar progres byte nyata tersedia
-      var self = this;
-      return new Promise(function (ok, gagal) {
-        var x = new XMLHttpRequest(); x.open('POST', CFG.GAS_URL); x.timeout = o.batasMs || 240000; x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
-        x.upload.onprogress = function (e) { if (e.lengthComputable) o.progres(e.loaded / e.total, false); };
-        x.upload.onload = function () { o.progres(1, true); };
-        x.onload = function () { try { var r = JSON.parse(x.responseText); self.putus = false; ok(r); } catch (e) { gagal(new Error('Respons server bukan JSON. Periksa URL /exec dan akses "Siapa saja".')); } };
-        x.onerror = function () { gagal(new Error('x')); }; x.ontimeout = function () { gagal(new Error('t')); };
-        x.send(JSON.stringify(req));
-      }).then(null, function (er) { self.putus = true; throw new ApiError('JARINGAN', er.message === 't' ? 'Server tidak merespons (batas waktu). Coba lagi.' : 'Koneksi terputus saat mengunggah.'); });
-    },
     _kirim: function (req, o, coba) {
-      if (o.progres) return this._xhr(req, o);
       var self = this, ctrl = w.AbortController ? new AbortController() : null;
       if (!CFG.GAS_URL || /GANTI_DENGAN/.test(CFG.GAS_URL)) return Promise.reject(new ApiError('CONFIG', 'Alamat backend belum diisi di js/config.js.'));
       var batas = setTimeout(function () { if (ctrl) ctrl.abort(); }, o.batasMs || 45000), boleh = BACA[req.action] || req.action === 'batch';
