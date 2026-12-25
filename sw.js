@@ -1,5 +1,5 @@
 /* Service worker: cangkang aplikasi tampil seketika & tersedia offline. Data API TIDAK pernah di-cache di sini (selalu dari server). */
-const V = 'spip-v1.2.0', Q = '?v=1.2.0';
+const V = 'spip-v1.2.1', Q = '?v=1.2.1';
 const ASET = ['./', 'index.html', 'manifest.json', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png']
   .concat(['css/style.css', 'js/config.js', 'js/ikon.js', 'js/core.js', 'js/ui.js', 'js/pages-a.js', 'js/pages-b.js', 'js/pages-c.js', 'js/app.js'].map((u) => u + Q));
 const simpan = (req, res) => { if (res.ok) { const k = res.clone(); caches.open(V).then((c) => c.put(req, k)); } return res; };
