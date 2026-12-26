@@ -134,18 +134,68 @@
     }).catch(function (e) { Toast.err(e.message); }).then(function () { if (btn) { btn.disabled = false; btn.innerHTML = lbl; } });
   };
   UI.progresHtml = function (p, terkirim, pesan) { return pesan ? esc(pesan) : '<span class="pbar ind"><i></i></span> Mengunggah ke Drive… jangan tutup halaman'; };
-  /** Dokumen cetak resmi (dipakai Daftar Unit & Laporan): kop, ringkasan, tabel, tanda tangan. */
+  /** Dokumen cetak (Daftar Unit & Laporan). Gaya disertakan di dalamnya agar selalu cocok dengan versi aplikasi. */
+  var GAYA = '@media print{body.mencetak{background:#fff!important;min-height:0}body.mencetak>*:not(#area-cetak){display:none!important}' +
+    '#area-cetak{display:block!important;color:#111C22;font-size:9px;line-height:1.4;-webkit-print-color-adjust:exact;print-color-adjust:exact}#area-cetak *{box-sizing:border-box;margin:0;padding:0}' +
+    '#area-cetak .kop{display:flex;justify-content:space-between;align-items:center;padding-bottom:9px;border-bottom:1.5px solid #104C64}#area-cetak .kiri{display:flex;gap:9px;align-items:center}#area-cetak .lg{width:30px;height:30px;border-radius:7px;background:#104C64;color:#fff;display:flex;align-items:center;justify-content:center}' +
+    '#area-cetak .kop b{display:block;font-size:13px;color:#104C64}#area-cetak .kop small,#area-cetak .ket{color:#66727A;font-size:8.5px}#area-cetak .kanan{text-align:right;color:#66727A;font-size:8.5px}' +
+    '#area-cetak h1{font-size:15px;font-weight:700;margin:14px 0 2px}' +
+    '#area-cetak .ring{display:flex;margin:10px 0 12px;border:1px solid #DDE0E6;border-radius:6px}#area-cetak .ring div{flex:1;padding:6px 10px;border-left:1px solid #DDE0E6;color:#66727A;font-size:8px}#area-cetak .ring div:first-child{border-left:0}#area-cetak .ring b{display:block;font-size:14px;color:#111C22}' +
+    '#area-cetak table{width:100%;border-collapse:collapse;font-size:8.8px}#area-cetak th{background:none;color:#66727A;text-align:left;text-transform:uppercase;letter-spacing:.04em;font-size:7.5px;font-weight:700;padding:5px;border:0;border-bottom:1.5px solid #111C22;white-space:normal;vertical-align:bottom}' +
+    '#area-cetak td{padding:5px;border:0;border-bottom:.5px solid #E1E3E9;vertical-align:top;background:none}#area-cetak tr{break-inside:avoid}' +
+    '#area-cetak .ok{color:#104C64}#area-cetak .warn{color:#8F4A26}#area-cetak .bad{color:#B6410F}#area-cetak .off{color:#7A828A}' +
+    '#area-cetak .ttd{display:flex;justify-content:flex-end;gap:36px;margin-top:26px;break-inside:avoid}#area-cetak .ttd div{width:150px;text-align:center}#area-cetak .ttd span{display:block;height:48px;border-bottom:.8px solid #111C22;margin-bottom:4px}' +
+    '@page{size:A4 landscape;margin:11mm 11mm 13mm;@bottom-left{content:"Management SPIP · dokumen internal";font-size:7.5px;color:#8A9299}@bottom-right{content:"Halaman " counter(page) " / " counter(pages);font-size:7.5px;color:#8A9299}}}';
   UI.dokumen = function (judul, filter, units, oleh) {
     var n = function (k, v) { return units.filter(function (u) { return u[k] === v; }).length; };
     var warna = { 'Berlaku': 'ok', 'Operasional': 'ok', 'Akan Jatuh Tempo': 'warn', 'Maintenance': 'warn', 'Kedaluwarsa': 'bad', 'Breakdown': 'bad' };
-    var st = function (v) { return '<span class="dk-s dk-' + (warna[v] || 'off') + '">' + esc(v) + '</span>'; };
-    var ring = [['Total Unit', units.length], ['Berlaku', n('sc', 'Berlaku')], ['Akan Jatuh Tempo', n('sc', 'Akan Jatuh Tempo')], ['Kedaluwarsa', n('sc', 'Kedaluwarsa')], ['Belum Commissioning', n('sc', 'Belum Commissioning')], ['Breakdown', n('op', 'Breakdown')]];
-    return '<header class="dk-kop"><span class="dk-logo">' + w.ik('logo', 28) + '</span><div><b>Management SPIP</b><small>Register &amp; Commissioning Sarana Prasarana Instalasi Pertambangan</small></div></header>' +
-      '<h1>' + esc(judul) + '</h1><dl class="dk-meta"><dt>Tanggal cetak</dt><dd>' + esc(w.tgl(w.hariIniLokal())) + '</dd><dt>Dicetak oleh</dt><dd>' + esc(oleh) + '</dd><dt>Filter</dt><dd>' + esc(filter) + '</dd></dl>' +
-      '<div class="dk-sum">' + ring.map(function (r) { return '<div><b>' + r[1] + '</b>' + r[0] + '</div>'; }).join('') + '</div>' +
-      '<table><thead><tr>' + ['No', 'ID Unit', 'Nama Unit', 'Merk', 'Site', 'Type', 'No. Seri', 'Status Operasional', 'Commissioning Terakhir', 'Jatuh Tempo', 'Status Commissioning'].map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
-      units.map(function (u, i) { return '<tr><td>' + (i + 1) + '</td><td><b>' + esc(u.id) + '</b></td>' + [u.nama, u.merk || '–', u.site, u.type, u.seri || '–'].map(function (v) { return '<td>' + esc(v) + '</td>'; }).join('') + '<td>' + st(u.op) + '</td><td>' + esc(w.tgl(u.tc)) + '</td><td>' + esc(w.tgl(u.jt)) + '</td><td>' + st(u.sc) + '</td></tr>'; }).join('') + '</tbody></table>' +
-      '<div class="dk-ttd">' + [['Dibuat oleh', oleh], ['Diperiksa oleh', ''], ['Disetujui oleh', '']].map(function (t) { return '<div>' + t[0] + ',<span></span>Nama: ' + esc(t[1]) + '<br>Tanggal:</div>'; }).join('') + '</div>';
+    var st = function (v) { return '<td class="' + (warna[v] || 'off') + '">' + esc(v) + '</td>'; }, td = function (v) { return '<td>' + esc(v) + '</td>'; };
+    var ring = [['Total unit', units.length], ['Berlaku', n('sc', 'Berlaku')], ['Akan jatuh tempo', n('sc', 'Akan Jatuh Tempo')], ['Kedaluwarsa', n('sc', 'Kedaluwarsa')], ['Belum commissioning', n('sc', 'Belum Commissioning')], ['Breakdown', n('op', 'Breakdown')]];
+    return '<style>' + GAYA + '</style><div class="kop"><div class="kiri"><span class="lg">' + w.ik('logo', 20) + '</span><div><b>Management SPIP</b><small>Register &amp; Commissioning Sarana Prasarana Instalasi Pertambangan</small></div></div><div class="kanan">Dicetak ' + esc(w.tgl(w.hariIniLokal())) + '<br>oleh ' + esc(oleh) + '</div></div>' +
+      '<h1>' + esc(judul) + '</h1><div class="ket">Filter: ' + esc(filter) + '</div><div class="ring">' + ring.map(function (r) { return '<div><b>' + r[1] + '</b>' + r[0] + '</div>'; }).join('') + '</div>' +
+      '<table><thead><tr>' + ['No', 'ID Unit', 'Nama Unit', 'Merk', 'Site', 'Type', 'No. Seri', 'Operasional', 'Commissioning Terakhir', 'Jatuh Tempo', 'Status Commissioning'].map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      units.map(function (u, i) { return '<tr><td class="off">' + (i + 1) + '</td><td><strong>' + esc(u.id) + '</strong></td>' + td(u.nama) + td(u.merk || '–') + td(u.site) + td(u.type) + td(u.seri || '–') + st(u.op) + td(w.tgl(u.tc)) + td(w.tgl(u.jt)) + st(u.sc) + '</tr>'; }).join('') + '</tbody></table>' +
+      '<div class="ttd">' + [['Dibuat oleh', oleh], ['Diperiksa oleh', ''], ['Disetujui oleh', '']].map(function (t) { return '<div>' + t[0] + '<span></span>' + (esc(t[1]) || '&nbsp;') + '</div>'; }).join('') + '</div>';
+  };
+
+  /* ---------- lihat berkas di dalam aplikasi (tanpa mengunduh) ---------- */
+  var PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/', pdfMuat, simpanan = {};
+  function muatPdfjs() { return pdfMuat || (pdfMuat = new Promise(function (ok, gagal) { var s = document.createElement('script'); s.src = PDFJS + 'pdf.min.js'; s.onload = function () { w.pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js'; ok(w.pdfjsLib); }; s.onerror = function () { pdfMuat = null; gagal(new Error('Penampil PDF tidak dapat dimuat. Periksa koneksi, atau unduh berkasnya.')); }; document.head.appendChild(s); })); }
+  function ambil(id) {
+    return simpanan[id] || (simpanan[id] = API.panggil('berkas.unduh', { id: id }, { diam: true }).then(function (r) {
+      var bin = atob(r.data), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+      return { nama: r.nama, mime: r.mime, u8: u8, url: URL.createObjectURL(new Blob([u8], { type: r.mime })) };
+    }).catch(function (e) { delete simpanan[id]; throw e; }));
+  }
+  UI.lupakan = function () { simpanan = {}; };
+  UI.lihat = function (daftar, i) {
+    if (!daftar.length) return; i = Math.max(0, i || 0); var urut = 0, d = document.createElement('div');
+    d.className = 'pv'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true');
+    d.innerHTML = '<div class="pv-atas"><div class="pv-nm"></div><button data-p="-1" aria-label="Berkas sebelumnya">' + w.ik('chevron-left', 20) + '</button><span class="pv-no"></span><button data-p="1" aria-label="Berkas berikutnya">' + w.ik('chevron-right', 20) + '</button><button data-u aria-label="Unduh">' + w.ik('download', 20) + '</button><button data-x aria-label="Tutup">' + w.ik('x', 22) + '</button></div><div class="pv-isi"></div>';
+    document.body.appendChild(d); var isi = d.querySelector('.pv-isi');
+    var tutup = function () { d.remove(); document.removeEventListener('keydown', tombol); w.removeEventListener('hashchange', tutup); };
+    var tampil = function () {
+      var f = daftar[i], no = ++urut; d.querySelector('.pv-nm').textContent = f.nama; d.querySelector('.pv-no').textContent = (i + 1) + ' / ' + daftar.length;
+      isi.innerHTML = '<div class="pv-muat"><span class="spin"></span> Memuat berkas…</div>';
+      var basi = function () { return no !== urut || !d.isConnected; }, gagal = function (e) { if (!basi()) isi.innerHTML = '<div class="pv-muat">' + esc(e.message) + '</div>'; };
+      ambil(f.id).then(function (b) {
+        if (basi()) return;
+        if (/^image\//.test(b.mime)) { isi.innerHTML = '<img alt="' + esc(f.nama) + '" src="' + b.url + '">'; return; }
+        // komputer: penampil PDF bawaan peramban; HP/iPad tidak punya → digambar dengan pdf.js
+        if (navigator.pdfViewerEnabled && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1 && /Mac/.test(navigator.userAgent))) { isi.innerHTML = '<iframe title="' + esc(f.nama) + '" src="' + b.url + '"></iframe>'; return; }
+        return muatPdfjs().then(function (lib) { return lib.getDocument({ data: b.u8.slice(), isEvalSupported: false }).promise; }).then(function (pdf) {
+          if (basi()) return; isi.innerHTML = ''; var lebar = Math.min(isi.clientWidth - 16, 900), dpr = Math.min(w.devicePixelRatio || 1, 2), antre = Promise.resolve();
+          for (var h = 1; h <= Math.min(pdf.numPages, 30); h++) (function (h) { antre = antre.then(function () { if (basi()) return; return pdf.getPage(h).then(function (pg) { var v = pg.getViewport({ scale: lebar / pg.getViewport({ scale: 1 }).width * dpr }), c = document.createElement('canvas'); c.width = v.width; c.height = v.height; c.style.width = lebar + 'px'; isi.appendChild(c); return pg.render({ canvasContext: c.getContext('2d'), viewport: v }).promise; }); }); })(h);
+          return antre;
+        });
+      }).catch(gagal);
+    };
+    var geser = function (n) { i = (i + n + daftar.length) % daftar.length; tampil(); };
+    var tombol = function (e) { if (e.key === 'Escape') tutup(); if (e.key === 'ArrowLeft') geser(-1); if (e.key === 'ArrowRight') geser(1); };
+    d.onclick = function (e) { var b = e.target.closest('button'); if (!b) return; if (b.hasAttribute('data-x')) tutup(); else if (b.hasAttribute('data-p')) geser(+b.getAttribute('data-p')); else UI.unduh(daftar[i].id, false, b); };
+    document.addEventListener('keydown', tombol); w.addEventListener('hashchange', tutup);
+    if (daftar.length < 2) [].forEach.call(d.querySelectorAll('[data-p],.pv-no'), function (e) { e.hidden = true; });
+    tampil(); d.querySelector('[data-x]').focus();
   };
   UI.ukuran = function (b) { return b > 1048576 ? (b / 1048576).toFixed(1).replace('.', ',') + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB'; };
   w.UI = UI;

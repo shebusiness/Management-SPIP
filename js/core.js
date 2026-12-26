@@ -2,7 +2,7 @@
    Pola gas-scale-turbo2: satu klik ≤ 1 perjalanan jaringan; kembali ke menu = 0 panggilan. */
 (function (w) {
   'use strict';
-  var CFG = w.APP_CONFIG || {}, APPV = '1.2.1'; w.VERSI = APPV;
+  var CFG = w.APP_CONFIG || {}, APPV = '1.2.2'; w.VERSI = APPV;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   w.$ = $; w.$$ = $$;
@@ -144,7 +144,7 @@
     terapkanBoot: function (b) { this.boot = b; this.me = b.me; try { localStorage.setItem('spip_boot_' + this.uid, JSON.stringify(b)); } catch (e) { } },
     bootTersimpan: function () { try { return JSON.parse(localStorage.getItem('spip_boot_' + this.uid) || 'null'); } catch (e) { return null; } },
     muatBoot: function () { return Q('auth.boot', {}, { paksa: true }).then(function (b) { Sesi.terapkanBoot(b); return b; }); },
-    keluar: function () { try { localStorage.removeItem('spip_sesi'); localStorage.removeItem('spip_boot_' + this.uid); } catch (e) { } Data.hapusSemua(); API.token = ''; this.me = null; this.boot = null; this.uid = ''; HST = {}; location.hash = '#/'; Router.tampilkan(); },
+    keluar: function () { try { localStorage.removeItem('spip_sesi'); localStorage.removeItem('spip_boot_' + this.uid); } catch (e) { } Data.hapusSemua(); if (w.UI) w.UI.lupakan(); API.token = ''; this.me = null; this.boot = null; this.uid = ''; HST = {}; location.hash = '#/'; Router.tampilkan(); },
     berakhir: function (msg) { if (!this.me) return; Toast.err(msg || 'Sesi berakhir. Silakan masuk lagi.'); this.keluar(); }
   };
   var HST = {}; w.HST = function (id, awal) { return HST[id] || (HST[id] = awal); };
