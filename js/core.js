@@ -2,7 +2,7 @@
    Pola gas-scale-turbo2: satu klik ≤ 1 perjalanan jaringan; kembali ke menu = 0 panggilan. */
 (function (w) {
   'use strict';
-  var CFG = w.APP_CONFIG || {}, APPV = '1.2.2'; w.VERSI = APPV;
+  var CFG = w.APP_CONFIG || {}, APPV = '1.3.0'; w.VERSI = APPV;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   w.$ = $; w.$$ = $$;
@@ -166,7 +166,7 @@
       if (a === 'masuk') return 'masuk';
       if (a === 'ganti-sandi') return 'ganti';
       if (a === 'unit') return seg[1] === 'baru' || seg[1] === 'ubah' ? 'unit-form' : seg[1] ? 'unit-detail' : 'unit';
-      if (a === 'commissioning') return seg[1] === 'baru' ? 'com-form' : 'commissioning';
+      if (a === 'commissioning') return seg[1] === 'baru' || seg[1] === 'ubah' ? 'com-form' : 'commissioning';
       return this.halaman[a] ? a : null;
     },
     href: function (path, q) { var s = Object.keys(q || {}).filter(function (k) { return q[k]; }).map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(q[k]); }).join('&'); return '#/' + path + (s ? '?' + s : ''); },

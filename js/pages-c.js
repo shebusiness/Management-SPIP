@@ -66,7 +66,7 @@
 
   /* ======================= LOG AUDIT ======================= */
   function waktu(s) { var m = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/.exec(s || ''); return m ? (+m[3]) + ' ' + BL[+m[2] - 1] + ' ' + m[1] + ', ' + m[4] + ':' + m[5] : esc(s); }
-  var AK = { Tambah: ['b-ok', 'circle-plus'], Ubah: ['b-warn', 'pencil'], Nonaktif: ['b-exp', 'ban'] };
+  var AK = { Tambah: ['b-ok', 'circle-plus'], Ubah: ['b-warn', 'pencil'], Nonaktif: ['b-exp', 'ban'], Hapus: ['b-exp', 'trash'] };
   Router.daftar('audit', {
     judul: 'Log Audit', peran: ['Admin'], kerangka: 'tabel', muat: function () { return [['audit.list', {}]]; },
     render: function (ctx) {
@@ -74,7 +74,7 @@
         if (ctx.basi()) return; var log = d.log, s = HST('audit', { q: '', aksi: '', sheet: '', dari: '', sampai: '', maks: 40 }), buka = {}, sheets = {}; log.forEach(function (a) { sheets[a.sheet] = 1; });
         ctx.el.innerHTML = '<div class="ph"><div><span class="badge b-neu">' + ik('lock', 14) + 'Khusus Admin · Hanya Baca</span><h1 style="margin-top:8px">Log Audit Sistem</h1><p>Jejak audit baca-saja untuk seluruh penambahan, perubahan, dan penonaktifan data.</p></div></div>' +
           '<div class="card"><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))"><div class="f"><label for="a-q">Pencarian</label><div class="iw">' + ik('search', 18) + '<input id="a-q" class="input" type="search" placeholder="Email atau ID data" value="' + esc(s.q) + '" data-input="q" autocomplete="off"></div></div>' +
-          '<div class="f"><label for="a-a">Jenis Aksi</label><select id="a-a" data-input="aksi"><option value="">Semua Aksi</option>' + ['Tambah', 'Ubah', 'Nonaktif'].map(function (x) { return '<option ' + (x === s.aksi ? 'selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
+          '<div class="f"><label for="a-a">Jenis Aksi</label><select id="a-a" data-input="aksi"><option value="">Semua Aksi</option>' + ['Tambah', 'Ubah', 'Nonaktif', 'Hapus'].map(function (x) { return '<option ' + (x === s.aksi ? 'selected' : '') + '>' + x + '</option>'; }).join('') + '</select></div>' +
           '<div class="f"><label for="a-s">Sheet</label><select id="a-s" data-input="sheet"><option value="">Semua Sheet</option>' + Object.keys(sheets).sort().map(function (x) { return '<option ' + (x === s.sheet ? 'selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
           '<div class="f"><label for="a-d">Dari tanggal</label><input id="a-d" type="date" value="' + esc(s.dari) + '" data-input="dari"></div><div class="f"><label for="a-t">Sampai tanggal</label><input id="a-t" type="date" value="' + esc(s.sampai) + '" data-input="sampai"></div></div>' +
           '<h2 style="margin:20px 0 4px">Riwayat Aktivitas & Perubahan Data</h2><div class="sub" id="ct" style="margin-bottom:12px"></div><div id="tb"></div></div>';
